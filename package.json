@@ -5,7 +5,9 @@
   "description": "Gasless USDG payments for Stoa agent services on Robinhood Chain (x402 / EIP-3009), with a dry-run default.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "bin": {
     "stoa-pay-agent": "./dist/cli.js"
   },
@@ -15,7 +17,9 @@
     "test": "tsx --test test/*.test.ts",
     "dry-run": "tsx src/cli.ts dry-run",
     "mcp": "tsx src/mcp.ts",
-    "gen-wallet": "tsx src/generate-wallet.ts"
+    "gen-wallet": "tsx src/generate-wallet.ts",
+    "balances": "tsx src/cli.ts balances",
+    "pay": "tsx src/cli.ts pay"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.24.0",

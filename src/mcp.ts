@@ -2,9 +2,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { StoaClient } from "./client.js";
-import { loadConfig } from "./config.js";
-import { loadDotEnv } from "./env.js";
+import { livePayAllowed, loadConfig } from "./config.js";
 import { previewGaslessPayment } from "./flow.js";
+import { runLivePayment } from "./live-pay.js";
+import { loadDotEnv } from "./env.js";
 
 loadDotEnv();
 
@@ -73,21 +74,25 @@ server.tool(
 
 server.tool(
   "pay_gasless",
-  "Intended live path: discover, cap-check, sign a USDG EIP-3009 authorization, have a relayer submit it, call the service with X-Stoa-Pay, and verify. In this repository the command is hard-gated and only runs the dry-run preview unless SEND=1 and ALLOW_MAINNET_PAY=1 are set. Those flags still refuse unless a later approved step is added.",
+  "Live path: sign a USDG EIP-3009 authorization, have the relayer submit it, call the service with X-Stoa-Pay, and verify with consume=1. Requires SEND=1 and ALLOW_MAINNET_PAY=1. Hard caps: 0.01 USDG and 0.00005 ETH of relayer gas.",
   {
     serviceId: z.string().min(1).optional(),
     capUsdg: z.string().optional(),
-    payer: z.string().optional(),
+    token: z.string().optional(),
   },
-  async ({ serviceId, capUsdg, payer }) => {
+  async ({ serviceId, capUsdg, token }) => {
     try {
       const config = loadConfig();
       if (capUsdg) config.spendCapUsdg = capUsdg;
-      const receipt = await previewGaslessPayment({
+      if (!livePayAllowed(config)) {
+        throw new Error(
+          "refusing to pay: set SEND=1 and ALLOW_MAINNET_PAY=1 only after the wallets are funded and the owner has approved the exact amount. Use preview_gasless_payment for a dry run.",
+        );
+      }
+      const receipt = await runLivePayment({
         config,
         serviceId,
-        payer: payer ?? config.payerAddress,
-        dryRun: false,
+        serviceToken: token,
       });
       return text(receipt);
     } catch (err) {

@@ -22,20 +22,30 @@ The official docs also point at `examples/agent-services/pay-gasless.mjs` and `b
 
 - Node.js 22 or newer
 - For a dry run: no funds, no key, optional public payer address
-- For a later live payment (owner approval required first): at least the service price in USDG on the payer, plus a separate relayer wallet with a little ETH on chain 4663 to submit the authorization. Stoa does not submit it and takes no fee on these payments in this first version.
+- For a live payment: the payer holds the service price in USDG (hard cap 0.01 USDG), and a separate relayer holds ETH for gas (hard cap 0.00005 ETH). Stoa does not submit the authorization and takes no fee on these payments in this first version. The payer does not need ETH.
 
 ## Setup
 
 ```bash
 npm install
 cp .env.example .env
-# Optional: generate a fresh payer wallet into a gitignored, chmod 600 file.
-# The command prints only the public address.
-npm run gen-wallet
-# Then set PAYER_ADDRESS in .env to that address. Leave SEND=0 and ALLOW_MAINNET_PAY=0.
+# Generate fresh wallets into gitignored, chmod 600 files.
+# Each command prints only the public address and will not overwrite an existing key.
+npm run gen-wallet -- payer
+npm run gen-wallet -- relayer
+# Set PAYER_ADDRESS and RELAYER_ADDRESS in .env to those addresses.
+# Set WALLET_FILE=secrets/payer.key and RELAYER_KEY_FILE=secrets/relayer.key.
+# Leave SEND=0 and ALLOW_MAINNET_PAY=0 until you are ready to pay.
 ```
 
-Never commit `.env`, `secrets/`, or key files. `.gitignore` already excludes them. Check `git log` and `git grep` before you push.
+Never commit `.env`, `secrets/`, or key files. `.gitignore` already excludes them. Check `git log` and run gitleaks before you push.
+
+Wallets used in this checkout (public addresses only):
+
+| Role | Address | Needs |
+|---|---|---|
+| Payer (signs only) | `0x5b0761A16EEbbF8354231F8CD6944cD105126e24` | 0.01 USDG, no ETH |
+| Relayer (submits the tx) | `0x8fec5a8Af3996C4Fcb4cE1d549d79B3FE5dc0C8C` | up to 0.00005 ETH for gas |
 
 ## Demo: dry run against the live API
 
@@ -63,7 +73,25 @@ A live dry run on 1 Dec 2026 (12:14 Africa/Lagos, WAT) returned:
 
 The receipt is JSON and includes the typed data that would be signed, the `X-Stoa-Pay` header template filled with the payer, and `stoppedBefore: signing TransferWithAuthorization`.
 
-`npx tsx src/cli.ts pay` uses the same dry-run path unless both `SEND=1` and `ALLOW_MAINNET_PAY=1` are set. Even then, this repository refuses to sign or submit. Do not set those flags without an explicit owner go-ahead on the exact amount and wallet.
+## Balances
+
+```bash
+npm run balances
+```
+
+This reads ETH and USDG for both wallets on Robinhood Chain (4663). It does not sign or send.
+
+## Live payment
+
+Hard caps are enforced in code and cannot be raised by env: total USDG spend at most 0.01, relayer gas at most 0.00005 ETH. The command aborts if the estimated gas cost is above the cap or the relayer's ETH balance.
+
+Do not run this until both wallets are funded. Leave `SEND=0` and `ALLOW_MAINNET_PAY=0` in `.env`, and pass the flags only on the command line:
+
+```bash
+cd /workspace/stoa-pay-agent && SEND=1 ALLOW_MAINNET_PAY=1 npm run pay -- --service ed1bd215 --out receipt.json
+```
+
+`npm run pay` without those two flags refuses to sign or submit.
 
 ## MCP server
 
@@ -71,7 +99,7 @@ Stdio MCP server (`@modelcontextprotocol/sdk`) with three tools:
 
 - `list_agent_services`: list live services and prices
 - `preview_gasless_payment`: dry-run the flow (default)
-- `pay_gasless`: same hard gate as the CLI; today it only previews or refuses
+- `pay_gasless`: live path, same flags and caps as `npm run pay`; refuses unless both flags are set
 
 Example client config:
 
@@ -103,6 +131,7 @@ npm run typecheck
 Coverage is local and does not sign on a network:
 
 - spend cap and service picking
+- live hard caps: 0.01 USDG and 0.00005 ETH gas (estimate vs cap and vs relayer balance)
 - parsing of `/call` and HTTP 402 `accepts` terms
 - EIP-712 typed-data construction (hash only, no `signTypedData`)
 

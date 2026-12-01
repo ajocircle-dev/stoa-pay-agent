@@ -2,9 +2,16 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { resolve } from "node:path";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 
+const allowed = new Set(["payer", "relayer"]);
+const name = (process.argv[2] ?? "payer").trim();
+if (!allowed.has(name)) {
+  console.error(`usage: tsx src/generate-wallet.ts [payer|relayer]`);
+  process.exit(1);
+}
+
 const secretsDir = resolve("secrets");
-const keyPath = resolve(secretsDir, "payer.key");
-const addressPath = resolve(secretsDir, "payer.address");
+const keyPath = resolve(secretsDir, `${name}.key`);
+const addressPath = resolve(secretsDir, `${name}.address`);
 
 mkdirSync(secretsDir, { recursive: true, mode: 0o700 });
 chmodSync(secretsDir, 0o700);

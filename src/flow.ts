@@ -71,12 +71,14 @@ export async function previewGaslessPayment(opts: RunOptions): Promise<Receipt> 
     verified: null,
     serviceResult: null,
     relayer: {
+      address: config.relayerAddress ?? null,
       whoPaysGas:
         "A separate relayer or the agent's runner submits USDG.transferWithAuthorization and pays ETH gas on Robinhood Chain (4663). Stoa never submits the authorization or holds the funds.",
       stoaFee:
         "Stoa takes no fee on these agent-service payments in this first version. A swap into USDG through Stoa's router would pay the router's usual 2 bps, which is not part of this gasless flow.",
       payerNeedsEth: false,
       payerNeedsUsdg: terms.priceUsdg,
+      gasCapEth: config.relayerGasCapEth,
     },
     typedData: typed ? typedDataForJson(typed) : null,
     stoppedBefore: "signing TransferWithAuthorization. No authorization was signed and nothing was submitted.",

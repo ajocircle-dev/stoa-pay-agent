@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertWithinCap, formatUsdg, parseUsdg } from "../src/amount.js";
+import { assertGasCost, assertLiveUsdgSpend, assertWithinCap, formatEth, formatUsdg, minCap, parseEth, parseUsdg } from "../src/amount.js";
+import { LIVE_USDG_SPEND_CAP, RELAYER_GAS_CAP_ETH } from "../src/constants.js";
 import { pickService } from "../src/terms.js";
 import type { ListedService } from "../src/types.js";
 
@@ -84,5 +85,63 @@ test("pickService refuses when nothing is under the cap", () => {
   assert.throws(
     () => pickService(services.filter((s) => s.id === "expensive"), { capUsdg: "1" }),
     /no active service is priced at or under/,
+  );
+});
+
+test("parseEth handles the relayer gas cap", () => {
+  assert.equal(parseEth("0.00005"), 50_000_000_000_000n);
+  assert.equal(formatEth(50_000_000_000_000n), "0.00005");
+  assert.equal(parseEth("1"), 10n ** 18n);
+});
+
+test("the live USDG hard cap is 0.01 and cannot be raised by a higher config cap", () => {
+  assert.doesNotThrow(() => assertLiveUsdgSpend("0.01", "1", LIVE_USDG_SPEND_CAP));
+  assert.doesNotThrow(() => assertLiveUsdgSpend("0.01", "0.01", LIVE_USDG_SPEND_CAP));
+  assert.throws(
+    () => assertLiveUsdgSpend("0.010001", "1", LIVE_USDG_SPEND_CAP),
+    /above the live spend cap of 0.01 USDG/,
+  );
+  assert.throws(
+    () => assertLiveUsdgSpend("0.01", "0.009", LIVE_USDG_SPEND_CAP),
+    /above the live spend cap of 0.009 USDG/,
+  );
+  assert.equal(minCap(parseUsdg("1"), parseUsdg(LIVE_USDG_SPEND_CAP)), parseUsdg("0.01"));
+});
+
+test("assertGasCost allows an estimate at or under the cap and the relayer balance", () => {
+  const cap = parseEth(RELAYER_GAS_CAP_ETH);
+  assert.doesNotThrow(() =>
+    assertGasCost({ estimatedCostWei: cap, capWei: cap, balanceWei: cap }),
+  );
+  assert.doesNotThrow(() =>
+    assertGasCost({
+      estimatedCostWei: parseEth("0.00004"),
+      capWei: cap,
+      balanceWei: parseEth("0.00005"),
+    }),
+  );
+});
+
+test("assertGasCost aborts when the estimate exceeds the 0.00005 ETH cap", () => {
+  assert.throws(
+    () =>
+      assertGasCost({
+        estimatedCostWei: parseEth("0.000050001"),
+        capWei: parseEth(RELAYER_GAS_CAP_ETH),
+        balanceWei: parseEth("1"),
+      }),
+    /exceeds the cap of 0.00005 ETH/,
+  );
+});
+
+test("assertGasCost aborts when the estimate exceeds the relayer ETH balance", () => {
+  assert.throws(
+    () =>
+      assertGasCost({
+        estimatedCostWei: parseEth("0.00004"),
+        capWei: parseEth(RELAYER_GAS_CAP_ETH),
+        balanceWei: parseEth("0.00003"),
+      }),
+    /exceeds the relayer balance of 0.00003 ETH/,
   );
 });

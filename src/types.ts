@@ -157,11 +157,34 @@ export type Receipt = {
   };
   serviceResult: unknown;
   relayer: {
+    address: `0x${string}` | null;
     whoPaysGas: string;
     stoaFee: string;
     payerNeedsEth: boolean;
     payerNeedsUsdg: string;
+    gasCapEth: string;
+    estimatedGas?: string;
+    estimatedCostEth?: string;
+    gasUsed?: string;
+    actualCostEth?: string;
   };
   typedData: unknown;
   stoppedBefore: string;
+};
+
+export type WalletBalances = {
+  chainId: number;
+  rpcUrl: string;
+  liveUsdgCap: string;
+  relayerGasCapEth: string;
+  payer: {
+    address: `0x${string}` | null;
+    eth: string;
+    usdg: string;
+  };
+  relayer: {
+    address: `0x${string}` | null;
+    eth: string;
+    usdg: string;
+  };
 };

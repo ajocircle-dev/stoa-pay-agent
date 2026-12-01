@@ -8,6 +8,21 @@ export const DEFAULT_API_BASE = "https://stoadex.com";
 export const DEFAULT_RPC = "https://rpc.mainnet.chain.robinhood.com";
 export const DEFAULT_SPEND_CAP_USDG = "1";
 export const DEFAULT_VALIDITY_SECONDS = 3600;
+// Hard caps for a live payment. Env can only lower these, not raise them.
+export const LIVE_USDG_SPEND_CAP = "0.01";
+export const RELAYER_GAS_CAP_ETH = "0.00005";
+export const STOA_TOKEN = "0x13E6993417616De724F2b337D65063f229e96718" as const;
+
+export const ERC20_BALANCE_ABI = [
+  {
+    type: "function",
+    name: "balanceOf",
+    stateMutability: "view",
+    inputs: [{ name: "account", type: "address" }],
+    outputs: [{ name: "balance", type: "uint256" }],
+  },
+] as const;
+
 
 export const TRANSFER_WITH_AUTHORIZATION_TYPES = {
   TransferWithAuthorization: [
