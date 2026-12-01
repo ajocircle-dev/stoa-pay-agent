@@ -11,7 +11,7 @@ export const DEFAULT_VALIDITY_SECONDS = 3600;
 // Hard caps for a live payment. Env can only lower these, not raise them.
 export const LIVE_USDG_SPEND_CAP = "0.01";
 export const RELAYER_GAS_CAP_ETH = "0.00005";
-export const STOA_TOKEN = "0x13E6993417616De724F2b337D65063f229e96718" as const;
+export const STOA_TOKEN = "0x13E6993417616De724F2b337D65063f229e96718" as const; // gitleaks:allow public $STOA contract on chain 4663
 
 export const ERC20_BALANCE_ABI = [
   {
