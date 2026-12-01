@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+wallet*.json
+coverage/
+.DS_Store

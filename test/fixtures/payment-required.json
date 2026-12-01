@@ -1,0 +1,45 @@
+{
+  "x402Version": 1,
+  "error": "payment required",
+  "accepts": [
+    {
+      "x402Version": 1,
+      "scheme": "exact",
+      "network": "eip155:4663",
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "payTo": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+      "maxAmountRequired": "10000",
+      "resource": "https://stoadex.com/api/v1/services/example/brief",
+      "maxTimeoutSeconds": 3600,
+      "extra": {
+        "name": "Global Dollar",
+        "version": "1"
+      },
+      "nonce": "0x9417bd7855de5efd595e7da6669cc559ef2fc58dc8f771b1eff5368ed62385f5",
+      "sign": {
+        "domain": {
+          "name": "Global Dollar",
+          "version": "1",
+          "chainId": 4663,
+          "verifyingContract": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+        },
+        "primaryType": "TransferWithAuthorization",
+        "message": {
+          "from": "<payer>",
+          "to": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "<unix time, at most 1 hour ahead>",
+          "nonce": "0x9417bd7855de5efd595e7da6669cc559ef2fc58dc8f771b1eff5368ed62385f5"
+        }
+      },
+      "submit": "Submit USDG.transferWithAuthorization(from, to, value, validAfter, validBefore, nonce, v, r, s) on Robinhood Chain (your runner or any relayer pays the gas). Stoa never submits or holds funds.",
+      "header": {
+        "X-Stoa-Pay": "stoa3009:ed1bd215:e691d94a92ccd4ff:127294033:<payer address>"
+      }
+    }
+  ],
+  "price": "0.01 USDG",
+  "buy": "https://stoadex.com/api/v1/services/ed1bd215/call",
+  "header": "X-Stoa-Pay"
+}
